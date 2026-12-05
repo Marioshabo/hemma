@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemma hos Shabo</title>
+<meta name="theme-color" content="#1d2b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hemma">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: glad, varm och tydlig – familjens anslagstavla, aldrig rörig.
+   IDEA: kylskåpsdörren: färgglada lappar som var och en har ett jobb.
+   PICTURE: ett litet hus med tända fönster i toppen, sedan översiktens färgade lappar.
+   COLOUR and TYPE: djupblå, tomatröd, smörgul, himmelsblå och mintgrön; Baloo 2 rubriker, Figtree text.
+   LAYOUT: sticky flikrad, kort i rutnät som staplas på mobil, max 980px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#10172b);--ink:light-dark(#1d2b4f,#eef1f8);--mut:light-dark(#5d6a88,#a7b0c6);
+--card:light-dark(#f2f4fa,#1a2340);--line:light-dark(#dfe4ef,#2b3656);
+--tom:#e2513a;--but:#ffd75e;--sky:#9fd3f7;--mint:#b6ecc9;--pink:#ffc7c0;--navy:#1d2b4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:20px max(5vw,16px) 0}
+.hwrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+h1,h2,h3,.big,.num{font-family:"Baloo 2",Figtree,sans-serif}
+h1{font-size:clamp(32px,5.5vw,50px);line-height:1.02;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:#c9d2ea;margin:4px 0 14px}
+header svg{width:clamp(84px,16vw,150px);height:auto;display:block}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:980px;margin:0 auto;scrollbar-width:none}
+nav a{flex:none;padding:11px 14px;color:#fff;text-decoration:none;font-weight:700;border-radius:12px 12px 0 0;opacity:.8}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:980px;margin:0 auto;padding:22px max(4vw,16px) 64px}
+h2{font-size:30px;margin:0 0 12px;line-height:1.1}
+h3{font-size:19px;margin:20px 0 8px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+form.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:12px}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;flex:1 1 140px}
+input[name=text],input[name=title]{flex:3 1 220px}
+button{border:0;background:var(--tom);color:#fff;font-weight:700;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+button.x{background:transparent;color:var(--mut);min-width:44px;padding:0;font-size:22px;line-height:1}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border-bottom:0}
+li label{display:flex;align-items:center;gap:4px 12px;flex:1;cursor:pointer;min-height:44px;flex-wrap:wrap}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--tom)}
+li.done .t{text-decoration:line-through;color:var(--mut)}
+.meta{color:var(--mut);font-size:14px}
+.tag{display:inline-block;background:var(--but);color:#1d2b4f;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.empty{color:var(--mut);padding:8px 0}
+.ev{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev .tm{font-size:22px;font-weight:800;white-space:nowrap;font-family:"Baloo 2",sans-serif}
+.day{font-weight:800;margin:18px 0 2px;color:var(--tom)}
+/* månadsvy */
+.calhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.calhead h2::first-letter{text-transform:uppercase}
+.calhead button{min-width:48px;font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:14px;font-weight:600}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:2.2em repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.cal .wd{font-weight:800;font-size:13px;text-align:center;color:var(--mut);padding:4px 0}
+.cal .wn{font-size:12px;color:var(--mut);display:grid;place-items:center;font-weight:600}
+.cell{background:var(--card);border:2px solid transparent;border-radius:12px;min-height:108px;padding:6px;text-align:left;color:var(--ink);font-weight:400;display:flex;flex-direction:column;gap:3px;cursor:pointer;font-size:13px;line-height:1.25;overflow:hidden}
+.cell.out{opacity:.45}
+.cell.wkend{background:light-dark(#e9edf7,#212b4a)}
+.cell .dn{font:800 16px "Baloo 2",sans-serif;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}
+.cell.today .dn{background:var(--tom);color:#fff}
+.cell.sel{border-color:var(--ink)}
+.cell .e{background:var(--c);color:#fff;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cell .more{color:var(--mut);font-weight:700;font-size:12px}
+.cell .dots{display:none;gap:3px;flex-wrap:wrap}
+.cell .dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.daybox{border-left:6px solid var(--tom)}
+.ev .who{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:640px){.cal{grid-template-columns:1.6em repeat(7,minmax(0,1fr));gap:3px}.cell{min-height:58px;padding:4px;align-items:center}.cell .e,.cell .more{display:none}.cell .dots{display:flex;justify-content:center}.cell .dn{font-size:15px}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+/* översikt */
+.dash{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.tile{border-radius:22px;padding:16px 18px;color:#1d2b4f;text-decoration:none;display:block}
+.tile a{color:inherit}
+.tile .meta{color:#1d2b4fcc}
+.lbl{font-weight:700;font-size:14px;opacity:.85}
+.big{font-size:26px;font-weight:800;line-height:1.15}
+.num{font-size:clamp(40px,7vw,58px);font-weight:800;line-height:1}
+.t-dinner{grid-column:span 4;background:var(--but)}
+.t-next{grid-column:span 2;background:var(--sky)}
+.t-food,.t-other,.t-todo{grid-column:span 2}
+.t-food{background:var(--mint)}.t-other{background:var(--pink)}.t-todo{background:var(--sky)}
+.t-how,.t-week,.t-quick{grid-column:span 6;background:var(--card);color:var(--ink)}
+.t-how .meta,.t-week .meta,.t-quick .meta{color:var(--mut)}
+.bar{height:12px;border-radius:99px;background:#ffffff99;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#1d2b4f;border-radius:99px;transition:width .4s}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;counter-reset:s}
+.step{background:var(--bg);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);border:2px solid transparent;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif}
+.step.ok::before{content:"✓";background:var(--mint);color:#1d2b4f}
+.step.now{border-color:var(--tom)}
+.step.now::before{background:var(--tom);color:#fff}
+.step b{display:block}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.chip{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.3;min-height:76px;text-decoration:none;color:var(--ink)}
+.chip b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px}
+.chip.today{background:var(--tom);color:#fff}
+.chip.today .meta{color:#fff}
+.go{display:inline-block;margin-top:10px;font-weight:700}
+/* matschema */
+.week{display:grid;gap:10px}
+.dish{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.dish.today{outline:3px solid var(--tom)}
+.dish .d{font-weight:800;font-size:18px;font-family:"Baloo 2",sans-serif}
+.dish a,.lib a{color:var(--ink);font-weight:700}
+.dish a{font-size:18px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.shop{border:3px dashed var(--tom);border-radius:20px;padding:16px 18px;margin:22px 0}
+.shop h3{margin-top:0}
+.need{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.need.have .t{text-decoration:line-through;color:var(--mut)}
+.need button{min-height:40px;padding:4px 12px;font-size:14px}
+.need .on{background:var(--mint);color:#1d2b4f;border-color:transparent}
+.sec{font-weight:800;margin:14px 0 2px;font-size:15px;color:var(--tom)}
+details summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.note{background:var(--but);color:#1d2b4f;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+dialog{border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);max-width:min(560px,92vw);width:100%}
+dialog::backdrop{background:#0008}
+.pick{max-height:60vh;overflow:auto}
+.pick button{display:block;width:100%;text-align:left;margin:4px 0;background:var(--card);color:var(--ink);font-weight:600}
+footer{color:var(--mut);font-size:13px;margin-top:30px}
+footer a{color:var(--mut)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--navy);color:#fff;display:grid;place-items:center;padding:24px;text-align:center}
+.gate .box{max-width:420px}
+.gate h2{font-size:clamp(34px,7vw,48px);margin:16px 0 8px}
+.gate p{color:#c9d2ea}
+.gate button{font-size:18px;padding:12px 22px;margin-top:10px;background:#fff;color:#1d2b4f}
+.gate code{background:#ffffff22;padding:2px 6px;border-radius:6px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
+[hidden]{display:none!important}
+@media(max-width:760px){.t-dinner,.t-next{grid-column:span 6}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.t-food,.t-other,.t-todo{grid-column:span 6}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.hwrap{grid-template-columns:minmax(0,1fr) 84px}.need{grid-template-columns:minmax(0,1fr) auto}.need .alw{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){.tile,.step{transition:transform .15s}.tile:hover,.step:hover{transform:translateY(-2px)}.win{animation:glow 3s ease-in-out infinite alternate}}
+@keyframes glow{from{opacity:.7}to{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div><h1 id="greet">Hej familjen!</h1><p class="sub" id="hello">Kalender, inköp, att göra och veckans middagar på ett ställe.</p></div>
+    <svg viewBox="0 0 160 130" aria-hidden="true">
+      <ellipse cx="80" cy="126" rx="70" ry="5" fill="#0003"/>
+      <rect x="112" y="18" width="14" height="30" rx="2" fill="#c9d2ea"/>
+      <path d="M14 62 80 12l66 50z" fill="#e2513a"/><path d="M80 12l66 50h-14L80 22z" fill="#00000022"/>
+      <rect x="26" y="60" width="108" height="64" rx="4" fill="#fffdf8"/>
+      <rect x="26" y="60" width="108" height="8" fill="#0000000f"/>
+      <rect class="win" x="38" y="74" width="26" height="22" rx="3" fill="#ffd75e"/>
+      <rect class="win" x="96" y="74" width="26" height="22" rx="3" fill="#ffd75e" style="animation-delay:1.3s"/>
+      <path d="M51 74v22M38 85h26M109 74v22M96 85h26" stroke="#1d2b4f" stroke-width="2"/>
+      <rect x="68" y="90" width="24" height="34" rx="12" fill="#9fd3f7"/><circle cx="86" cy="108" r="2" fill="#1d2b4f"/>
+      <circle cx="122" cy="10" r="5" fill="#fff6"/><circle cx="132" cy="4" r="3.5" fill="#fff4"/>
+    </svg>
+  </div>
+  <nav id="nav">
+    <a href="#idag">Översikt</a><a href="#matschema">Matschema</a><a href="#mat">Matinköp</a><a href="#ovrigt">Övriga inköp</a><a href="#attgora">Att göra</a><a href="#kalender">Kalender</a>
+  </nav>
+</header>
+<div class="gate" id="gate" hidden><div class="box">
+  <svg viewBox="0 0 160 130" width="140" aria-hidden="true"><path d="M14 62 80 12l66 50z" fill="#e2513a"/><rect x="26" y="60" width="108" height="64" rx="4" fill="#fffdf8"/><rect x="38" y="74" width="26" height="22" rx="3" fill="#ffd75e"/><rect x="96" y="74" width="26" height="22" rx="3" fill="#ffd75e"/><rect x="68" y="90" width="24" height="34" rx="12" fill="#9fd3f7"/></svg>
+  <h2>Hemma hos Shabo</h2>
+  <div id="gateLogin"><p>Logga in med ditt Google-konto för att se familjens kalender, listor och matschema.</p><button id="loginBtn">Logga in med Google</button></div>
+  <div id="gateSetup" hidden><p>Appen är nästan klar. Fyll i Firebase-uppgifterna i <code>config.js</code> enligt guiden i README.</p></div>
+  <p id="gateMsg" role="alert"></p>
+  <button id="gateLogout" hidden>Logga ut och byt konto</button>
+</div></div>
+<main>
+  <div class="note" id="status">Startar …</div>
+
+  <section id="v-idag">
+    <div class="dash">
+      <div class="tile t-dinner"><div class="lbl" id="dinLbl">Dagens middag</div><div class="big" id="tDinner">–</div><div id="tDinMeta" class="meta"></div></div>
+      <div class="tile t-next"><div class="lbl">Nästa i kalendern</div><div id="tNext"></div><a class="go" href="#kalender">Öppna kalendern</a></div>
+      <div class="tile t-how"><h3 style="margin:0 0 4px">Så funkar veckans mat</h3><p class="meta" style="margin:0 0 10px">Tre steg från idé till fylld kyl. Steget ni står på är markerat.</p>
+        <div class="steps">
+          <a class="step" id="st1" href="#matschema"><span><b>Planera middagarna</b><span class="meta" id="st1m"></span></span></a>
+          <a class="step" id="st2" href="#matschema-handla"><span><b>Kolla vad ni har hemma</b><span class="meta" id="st2m"></span></span></a>
+          <a class="step" id="st3" href="#mat"><span><b>Handla och bocka av</b><span class="meta" id="st3m"></span></span></a>
+        </div></div>
+      <a class="tile t-food" href="#mat"><div class="lbl">Matlistan</div><div class="num" id="nFood">0</div><div id="lFood">saker kvar att handla</div><div class="bar"><i id="bFood" style="width:0"></i></div></a>
+      <a class="tile t-other" href="#ovrigt"><div class="lbl">Övriga butiker</div><div class="num" id="nOther">0</div><div id="lOther">saker kvar</div></a>
+      <a class="tile t-todo" href="#attgora"><div class="lbl">Att göra hemma</div><div class="num" id="nTodo">0</div><div id="lTodo">uppgifter kvar</div><div class="bar"><i id="bTodo" style="width:0"></i></div></a>
+      <div class="tile t-week"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0" id="wkHead">Veckans meny</h3><a href="#matschema" class="go" style="margin:0">Ändra menyn</a></div><div class="chips" id="chips"></div></div>
+      <div class="tile t-quick"><h3 style="margin:0 0 8px">Snabbt lägg till</h3>
+        <form class="add" id="fQuick" style="margin:0"><input name="text" placeholder="Skriv något, t.ex. diskmedel" required maxlength="140"><select name="to" aria-label="Var"><option value="grocery">Matlistan</option><option value="other">Övriga inköp</option><option value="todos">Att göra</option><option value="events">Kalendern idag</option></select><button>Lägg till</button></form>
+        <p class="meta" id="quickMsg" style="margin:6px 0 0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-kalender" hidden>
+    <div class="calhead">
+      <h2 id="calTitle" style="margin:0">Kalender</h2>
+      <div class="row" style="margin:0"><button class="ghost" id="calPrev" aria-label="Föregående månad">‹</button><button class="ghost" id="calToday">Idag</button><button class="ghost" id="calNext" aria-label="Nästa månad">›</button></div>
+    </div>
+    <p class="meta" style="margin:4px 0 10px">Tryck på en dag för att se den och lägga till något. Färgen visar vem det gäller.</p>
+    <div class="legend" id="legend"></div>
+    <div class="cal" id="cal"></div>
+    <div class="card daybox" id="daybox">
+      <h3 id="dayTitle" style="margin-top:0">Idag</h3>
+      <div id="dayEvents"></div>
+      <form class="add" id="fEvent" style="margin:12px 0 0">
+        <input name="title" placeholder="Vad händer?" required maxlength="120">
+        <input name="time" type="time" aria-label="Tid (tomt = heldag)">
+        <input name="who" placeholder="Vem (tomt = alla)" list="whos" maxlength="40">
+        <datalist id="whos"></datalist>
+        <select name="repeat" aria-label="Upprepa"><option value="">Upprepas inte</option><option value="week">Varje vecka</option><option value="year">Varje år</option></select>
+        <button id="addEvBtn">Lägg till</button>
+      </form>
+    </div>
+    <h3>Kommande två veckor</h3>
+    <div id="events"></div>
+  </section>
+
+  <section id="v-mat" hidden>
+    <h2>Inköpslista – mat</h2>
+    <p class="meta">Sorterad efter butikens avdelningar, så ni slipper springa fram och tillbaka. Fyll på från <a href="#matschema-handla">veckans inköp</a> eller skriv själva.</p>
+    <form class="add" id="fGrocery">
+      <input name="text" placeholder="T.ex. mjölk, 2 l" required maxlength="120">
+      <button>Lägg till</button>
+    </form>
+    <div id="grocery"></div>
+    <div class="row"><button class="ghost" data-clear="grocery">Rensa avbockade</button></div>
+  </section>
+
+  <section id="v-ovrigt" hidden>
+    <h2>Inköpslista – övriga butiker</h2>
+    <form class="add" id="fOther">
+      <input name="text" placeholder="T.ex. glödlampor E27" required maxlength="120">
+      <input name="store" placeholder="Butik (IKEA, Apotek …)" list="stores" maxlength="40">
+      <datalist id="stores"><option>IKEA</option><option>Clas Ohlson</option><option>Bauhaus</option><option>Apotek</option><option>Biltema</option><option>Jula</option><option>Systembolaget</option></datalist>
+      <button>Lägg till</button>
+    </form>
+    <div id="other"></div>
+    <div class="row"><button class="ghost" data-clear="other">Rensa avbockade</button></div>
+  </section>
+
+  <section id="v-attgora" hidden>
+    <h2>Att göra hemma</h2>
+    <form class="add" id="fTodo">
+      <input name="text" placeholder="T.ex. byta filter i fläkten" required maxlength="140">
+      <input name="who" placeholder="Vem" maxlength="40">
+      <input name="due" type="date" title="Senast">
+      <button>Lägg till</button>
+    </form>
+    <div class="card"><ul class="list" id="todos"></ul></div>
+    <div class="row"><button class="ghost" data-clear="todos">Rensa klara</button></div>
+  </section>
+
+  <section id="v-matschema" hidden>
+    <h2 id="weekTitle">Matschema</h2>
+    <p class="meta" style="margin-top:-6px">Steg 1: välj en rätt per dag, eller slumpa. Vardagar får snabba rätter, helgen kan ta lite längre tid.</p>
+    <div class="row">
+      <button class="ghost" id="prevW" aria-label="Föregående vecka">‹ Förra</button>
+      <button class="ghost" id="nextW" aria-label="Nästa vecka">Nästa ›</button>
+      <button id="shuffle">Slumpa veckan</button>
+    </div>
+    <div class="week" id="week"></div>
+
+    <div class="shop" id="shop">
+      <h3 id="shopHead">Veckans inköp</h3>
+      <p class="meta" style="margin-top:0">Steg 2: tryck <b>Har hemma</b> på det ni redan har. <b>Alltid hemma</b> gör varan till en basvara, så hoppar appen över den automatiskt nästa vecka också. Sedan lägger ni resten på matlistan med ett tryck.</p>
+      <div id="needList"></div>
+      <details id="pantryBox"><summary id="pantrySum">Basvaror ni brukar ha hemma</summary><p class="meta" style="margin-top:0">Tryck <b>Slut</b> om något behöver köpas den här veckan.</p><div id="pantryList"></div></details>
+      <div class="row" style="margin:14px 0 0"><button id="sendShop">Lägg på matlistan</button><span class="meta" id="shopMsg"></span></div>
+    </div>
+
+    <h3>Alla rätter i receptbanken</h3>
+    <p class="meta">Enkla vardagsrätter från ICA och Köket.se med betyg över 4,0 och minst 50 betyg, hämtade 5 december 2026. Mängderna gäller 4 portioner. Hur man lagar rätten står hos källan.</p>
+    <div class="row"><select id="cat" aria-label="Filtrera"><option value="">Alla sorter</option></select></div>
+    <div class="lib" id="lib"></div>
+  </section>
+
+  <footer>Allt ni skriver sparas i familjens Firebase-databas och syns bara för er två. Recepten tillhör <a href="https://www.ica.se/recept/">ICA</a> och <a href="https://www.koket.se/">Köket.se</a>. <a href="#" id="logout" hidden>Logga ut</a></footer>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<dialog id="dlg"><h3 id="dlgT" style="margin-top:0">Välj rätt</h3><div class="pick" id="pick"></div><div class="row" style="margin-top:12px"><button class="ghost" id="dlgClear">Ingen middag</button><button class="ghost" id="dlgClose">Stäng</button></div></dialog>
+
+<script>
+{
+const R=[
+["ica-flaskfilegryta","Fläskfilégryta med champinjoner","ICA","https://www.ica.se/recept/flaskfilegryta-med-champinjoner-724256/",4.5,1825,45,"Fläsk","500 g fläskfilé;smör;salt;svartpeppar;1 st gul lök;250 g champinjoner;tomatpuré;1 st hönsbuljongtärning;3 dl vispgrädde;2 dl mjölk;japansk soja;dijonsenap;majsstärkelse"],
+["ica-marrymechicken","Marry me chicken","ICA","https://www.ica.se/recept/marry-me-chicken-730140/",4.6,533,45,"Kyckling","4 port ris;600 g kycklingfilé;salt;svartpeppar;vetemjöl;200 g soltorkade tomater;olivolja;2 klyftor vitlök;chiliflakes;torkad oregano;torkad timjan;1 st hönsbuljongtärning;2,5 dl vispgrädde;1,5 dl riven parmesan;1 kruka basilika"],
+["ica-korvstroganoff","Korvstroganoff med ris","ICA","https://www.ica.se/recept/korvstroganoff-med-ris-533512/",4.3,2748,30,"Korv","4 port ris;550 g falukorv;1 st gul lök;olja;tomatpuré;2,5 dl matlagningsgrädde;1 dl mjölk;japansk soja;dijonsenap;salt;svartpeppar"],
+["ica-kycklinggryta","Krämig kycklinggryta med soltorkade tomater","ICA","https://www.ica.se/recept/kramig-kycklinggryta-med-soltorkade-tomater-723346/",4.3,884,30,"Kyckling","4 port ris;650 g kycklingfilé;olja;salt;svartpeppar;1 klyftor vitlök;2 dl crème fraiche;1 st hönsbuljongtärning;200 g soltorkade tomater;250 g gröna ärtor"],
+["ica-laxugn","Laxfilé i ugn med citron","ICA","https://www.ica.se/recept/laxfile-i-ugn-med-citron-724126/",4.4,473,30,"Fisk","600 g laxfilé;olja;salt;svartpeppar;1 st citron"],
+["ica-schnitzel","Schnitzel, grundrecept","ICA","https://www.ica.se/recept/schnitzel-grundrecept-720851/",4.5,213,30,"Fläsk","400 g fläskfilé;salt;svartpeppar;2 st ägg;vetemjöl;ströbröd;smör;olja"],
+["ica-flaskpannkaka","Fläskpannkaka","ICA","https://www.ica.se/recept/flaskpannkaka-712880/",4.3,1745,60,"Fläsk","8 dl mjölk;vetemjöl;salt;4 st ägg;300 g bacon;lingonsylt"],
+["ica-palakpaneer","Palak paneer med tomat och halloumi","ICA","https://www.ica.se/recept/palak-paneer-med-tomat-och-halloumi-722056/",4.7,2905,30,"Vegetariskt","4 port ris;1 st gul lök;2 klyftor vitlök;2 st tomater;1 bit ingefära;olivolja;tomatpuré;garam masala;390 g krossade tomater;2 dl vispgrädde;1 st grönsaksbuljongtärning;200 g färsk spenat;400 g halloumi;salt"],
+["ica-pannkakor","Pannkakor","ICA","https://www.ica.se/recept/pannkakor-grundsmet-2083/",4.1,11485,45,"Vegetariskt","vetemjöl;salt;6 dl mjölk;3 st ägg;smör;sylt"],
+["ica-chili","Chili con carne","ICA","https://www.ica.se/recept/chili-con-carne-424/",4.2,1311,45,"Köttfärs","2 st gul lök;350 g nötfärs;olja;2 klyftor vitlök;chilipulver;paprikapulver;svartpeppar;salt;japansk soja;400 g hela tomater;1 st köttbuljongtärning;2 burkar vita bönor i tomatsås"],
+["ica-fiskgryta","Lysande gul fiskgryta","ICA","https://www.ica.se/recept/lysande-gul-fiskgryta-1677/",4.6,1695,45,"Fisk","400 g torskfilé;300 g laxfilé;1 st purjolök;1 st gul lök;smör;1 klyftor vitlök;tomatpuré;torkad timjan;torkad basilika;2,5 dl vitt vin;1 st fiskbuljongtärning;2 dl vispgrädde;1 dl crème fraiche;0,5 g saffran;salt;300 g räkor;150 g musslor"],
+["ica-kycklingklubba","Ugnsstekt kycklingklubba","ICA","https://www.ica.se/recept/ugnsstekt-kycklingklubba-grundrecept-695661/",4.5,275,60,"Kyckling","1000 g kycklingklubbor;japansk soja;ketchup;rosmarin;torkad oregano;olja;svartpeppar;1 klyftor vitlök;smör"],
+["ica-kottfarslimpa","Köttfärslimpa med gräddsås","ICA","https://www.ica.se/recept/kottfarslimpa-med-graddsas-723129/",4.3,736,45,"Köttfärs","900 g potatis;ströbröd;2 dl mjölk;1 st ägg;dijonsenap;salt;svartpeppar;500 g blandfärs;1 st rödlök;olja;2,5 dl matlagningsgrädde;rosmarin;1 st köttbuljongtärning;majsstärkelse;1 kruka gräslök;3 st tomater"],
+["ica-linsgryta","Linsgryta med kokosmjölk","ICA","https://www.ica.se/recept/linsgryta-med-kokosmjolk-724788/",4.6,1604,30,"Vegetariskt","4 port ris;1 st gul lök;olja;1 klyftor vitlök;curry;tomatpuré;4 dl kokosmjölk;1 st grönsaksbuljongtärning;2 dl röda linser;sambal oelek;2 förp naanbröd;250 g körsbärstomater;salt;svartpeppar;1 kruka koriander;2 dl matyoghurt"],
+["ica-falukorv","Falukorv i ugn med senap och ketchup","ICA","https://www.ica.se/recept/falukorv-i-ugn-med-senap-och-ketchup-729885/",4.6,54,45,"Korv","500 g falukorv;ketchup;senap;1000 g potatis;2,25 dl mjölk;smör;salt;vitpeppar;strösocker"],
+["ica-lasagne","Klassisk lasagne","ICA","https://www.ica.se/recept/klassisk-lasagne-679675/",4.2,2420,90,"Köttfärs","2 st gul lök;2 klyftor vitlök;500 g nötfärs;olja;tomatpuré;torkad timjan;rosmarin;390 g krossade tomater;1 st köttbuljongtärning;salt;svartpeppar;smör;vetemjöl;10 dl mjölk;2 dl riven parmesan;9 st lasagneplattor;1 st sallad"],
+["ica-omelettugn","Omelett i ugn","ICA","https://www.ica.se/recept/omelett-i-ugn-721853/",4.4,249,30,"Vegetariskt","vetemjöl;3 dl mjölk;8 st ägg;salt;svartpeppar;smör"],
+["ica-flaskytterfile","Fläskytterfilé i krämig sås och tomat","ICA","https://www.ica.se/recept/flaskytterfile-i-kramig-sas-och-tomat-726263/",4.3,79,30,"Fläsk","900 g potatis;olja;salt;svartpeppar;650 g fläskytterfilé;2,5 dl matlagningsgrädde;torkad timjan;kinesisk soja;250 g körsbärstomater"],
+["ica-vegostroganoff","Vego stroganoff med halloumi","ICA","https://www.ica.se/recept/vego-stroganoff-med-halloumi-724345/",4.1,145,30,"Vegetariskt","300 g halloumi;olja;1 st gul lök;1 klyftor vitlök;tomatpuré;senap;500 g krossade tomater;1 dl crème fraiche;rökt paprikapulver;salt;svartpeppar"],
+["k-kycklingstroganoff","Catarinas kycklingstroganoff","Köket.se","https://www.koket.se/catarinas-kycklingstroganoff",4.4,126,30,"Kyckling","600 g kycklingfilé;1 st gul lök;2 klyftor vitlök;300 g champinjoner;smör;tomatpuré;4 dl crème fraiche;2 dl vispgrädde;kycklingfond;dijonsenap;salt;svartpeppar;4 port ris;60 g salladsmix;100 g körsbärstomater;0,5 st gurka;olivolja;rödvinsvinäger;1 kruka persilja"],
+["k-fiskgratang","Catarinas lyxiga fiskgratäng","Köket.se","https://www.koket.se/catarinas-lyxiga-fiskgratang",4.6,412,60,"Fisk","800 g potatis;smör;3 dl vispgrädde;2,5 dl mjölk;2 st ägg;salt;vitpeppar;600 g torskfilé;vetemjöl;fiskfond;1 kruka dill;1 st citron;100 g räkor;1 st sallad"],
+["k-fisksoppa","Fisk- och skaldjurssoppa med citronaioli","Köket.se","https://www.koket.se/fisk-och-skaldjurssoppa-med-citronaioli",4.6,118,45,"Fisk","300 g torskfilé;300 g laxfilé;200 g räkor;1 st gul lök;1 st fänkål;olivolja;tomatpuré;1 st potatis;1 kruka dill;3 dl vitt vin;fiskfond;hummerfond;0,5 g saffran;fänkålsfrö;3 dl vispgrädde;cayennepeppar;salt;svartpeppar;1 st ägg;rapsolja;1 st citron;1 klyftor vitlök;1 st bröd"],
+["k-paneradfisk","Skolans panerade fisk med kall dillsås","Köket.se","https://www.koket.se/skolans-panerade-fisk-med-kall-dillsas",4.7,117,30,"Fisk","600 g torskfilé;salt;vetemjöl;2 st ägg;5 dl pankoströbröd;6 dl gräddfil;majonnäs;bostongurka;1 st citron;svartpeppar;1 kruka dill;800 g potatis;250 g gröna ärtor"],
+["k-krispigtorsk","Krispig torsk i ugn","Köket.se","https://www.koket.se/krispig-torsk-i-ugn",4.3,154,30,"Fisk","500 g torskfilé;salt;svartpeppar;1 st citron;olivolja;dragon;1 kruka persilja;3 dl vitt bröd;1,5 dl riven ost;200 g körsbärstomater;800 g potatis;1 st sallad"],
+["k-asiatiskkottfars","Asiatisk köttfärs med vitkål","Köket.se","https://www.koket.se/asiatisk-kottfars-med-vitkal",4.3,60,30,"Köttfärs","400 g vitkål;2 klyftor vitlök;olja;500 g nötfärs;salt;svartpeppar;japansk soja;sesamolja;honung;sambal oelek;4 port ris"],
+["k-tunamelt","Tuna melt pasta","Köket.se","https://www.koket.se/tuna-melt-pasta",4.1,96,30,"Pasta","400 g pasta;1 st gul lök;1 klyftor vitlök;smör;2 burkar tonfisk;inlagd jalapeño;1 dl saltgurka;3 dl vispgrädde;1 dl crème fraiche;2 dl riven ost;1 st färsk jalapeño;chiliflakes;1 kruka basilika"],
+["k-lasagnerullar","Krämiga lasagnerullar med spenat","Köket.se","https://www.koket.se/kramiga-lasagnerullar-med-spenat",4.3,87,60,"Pasta","250 g färska lasagneplattor;1 st gul lök;2 klyftor vitlök;150 g champinjoner;olja;150 g färsk spenat;japansk soja;400 g tomatsås;200 g hummus;salt;svartpeppar;smör;vetemjöl;5 dl mjölk;vitpeppar"],
+["k-carbonara","Spaghetti carbonara","Köket.se","https://www.koket.se/spaghetti-carbonara",4.4,966,30,"Pasta","400 g spaghetti;4 st ägg;200 g pancetta;30 g pecorino;30 g riven parmesan;svartpeppar;salt"],
+["k-salsiccia","Pasta Salsiccia classico","Köket.se","https://www.koket.se/pasta-salsiccia-classico",4.1,1952,30,"Pasta","olivolja;3 klyftor vitlök;smör;4 st salsicciakorvar;2 dl vispgrädde;3 dl passerade tomater;tomatpuré;1 dl vitt vin;torkad oregano;torkad timjan;400 g pasta;salt;svartpeppar;1 kruka persilja"],
+["k-biffstroganoff","Tareqs biff stroganoff","Köket.se","https://www.koket.se/tareqs-biff-stroganoff",4.1,639,30,"Kött","750 g ryggbiff;rapsolja;1 st gul lök;1 klyftor vitlök;smör;tomatpuré;paprikapulver;1 dl vitt vin;dijonsenap;kalvfond;2 dl crème fraiche;1 dl vispgrädde;salt;svartpeppar;1 kruka persilja"],
+["k-kottfarssas","Spaghetti och köttfärssås, Jenny Finns recept","Köket.se","https://www.koket.se/kottfarssas-med-notfars",4.3,367,45,"Köttfärs","550 g nötfärs;1 st gul lök;2 klyftor vitlök;tomatpuré;japansk soja;balsamvinäger;kalvfond;400 g krossade tomater;1 burkar körsbärstomater på burk;salt;svartpeppar;torkad timjan;torkad basilika;strösocker;0,5 dl vispgrädde;smör;400 g spaghetti"],
+["k-kycklingburgare","Krispig kycklingburgare med sojamajonnäs","Köket.se","https://www.koket.se/krispig-kycklingburgare-med-sojamajonnas",4.4,85,45,"Kyckling","600 g kycklingfilé;senapspulver;cayennepeppar;malen koriander;2 dl gräddfil;6 dl pankoströbröd;olja;4 st hamburgerbröd;1 kruka koriander;salt;svartpeppar;ättiksprit;strösocker;2 st grön chili;1 st gurka;2 dl majonnäs;japansk soja;2 st broccoli;1 st gul lök"],
+["k-kottbullar","Köttbullar med potatismos och gräddsås","Köket.se","https://www.koket.se/kottbullar-med-potatismos-och-graddsas",4.5,78,60,"Köttfärs","500 g blandfärs;1 st gul lök;1 st ägg;4,5 dl vispgrädde;ströbröd;salt;vitpeppar;svartpeppar;smör;800 g potatis;2 dl mjölk;kalvfond;kinesisk soja;lingonsylt;inlagd gurka"],
+["k-rakpasta","Italiensk räkpasta med chili och vitlök","Köket.se","https://www.koket.se/italiensk-rakpasta-med-chili-och-vitlok",4.5,617,30,"Fisk","400 g spaghetti;olivolja;4 klyftor vitlök;chiliflakes;200 g körsbärstomater;vitt vin;60 g riven parmesan;250 g räkor;30 g rucola;1 st citron;salt;svartpeppar"],
+["k-tomatsoppa","Rostad tomatsoppa med vitlöksbröd","Köket.se","https://www.koket.se/rostad-tomatsoppa-med-vitloksbrod",4.6,257,45,"Vegetariskt","1000 g tomater;6 klyftor vitlök;2 st rödlök;olivolja;2 st grönsaksbuljongtärning;2 dl vispgrädde;salt;svartpeppar;1 st baguette;smör;1 kruka persilja;2 dl gräddfil;1 kruka basilika"],
+["k-spenatpaj","Paj med spenat, feta och soltorkade tomater","Köket.se","https://www.koket.se/paj-med-spenat-feta-och-soltorkade-tomater",4.4,453,60,"Vegetariskt","1 förp pajdeg;4 st ägg;2 dl vispgrädde;2 dl riven ost;150 g fetaost;80 g soltorkade tomater;65 g färsk spenat;pinjenötter;salt;svartpeppar"],
+["k-kycklingcurry","Kycklingcurry med ris","Köket.se","https://www.koket.se/kycklingcurry-med-ris",4.2,54,30,"Kyckling","450 g kycklingfilé;400 g champinjoner;2 st röd paprika;0,5 st purjolök;1 bit ingefära;1 klyftor vitlök;curry;3 dl crème fraiche;2 dl vispgrädde;1 st hönsbuljongtärning;japansk soja;salt;svartpeppar;4 port ris;1 kruka koriander"]
+].map(([id,name,src,url,rating,votes,min,cat,ing])=>({id,name,src,url,rating,votes,min,cat,ing:ing.split(";").map(parseIng)}));
+function parseIng(s){const m=s.match(/^(\d+(?:,\d+)?)\s+(g|dl|st|port|klyftor|kruka|förp|burkar|bit)\s+(.+)$/);
+  return m?{n:parseFloat(m[1].replace(",",".")),u:m[2],name:m[3]}:{n:0,u:"",name:s};}
+const byId=Object.fromEntries(R.map(r=>[r.id,r]));
+const PANTRY0=["salt","svartpeppar","vitpeppar","olja","olivolja","rapsolja","smör","vetemjöl","strösocker","japansk soja","kinesisk soja","tomatpuré","dijonsenap","senap","ketchup","majsstärkelse","torkad timjan","torkad oregano","torkad basilika","rosmarin","paprikapulver","curry","chiliflakes","cayennepeppar","ströbröd","ris"];
+const SECS=["Frukt & grönt","Kött & fisk","Mejeri & ägg","Bröd","Frys","Skafferi & kryddor","Övrigt"];
+function section(n,def){n=n.toLowerCase();
+  if(/gröna ärtor|fryst/.test(n))return"Frys";
+  if(/ströbröd|panko|kokos|krossade|soltorkade|hela tomater|passerade|tomatsås|tomatpuré|inlagd|saltgurka|bostongurka|frö|malen|pulver|torkad|buljong|fond|sylt|på burk|tonfisk|bönor|linser|vinäger|soja|senap|ketchup|majonnäs|honung|sambal|garam|curry|^ris$|pasta|spaghetti|lasagneplattor|mjöl$|vetemjöl|socker|saffran|vin$|nötter|hummus|olja|ättik|^salt$|peppar$|stärkelse|flakes|kaffe/.test(n))return"Skafferi & kryddor";
+  if(/bröd|baguette|naan|bullar/.test(n))return"Bröd";
+  if(/fläsk|kyckling|korv|bacon|pancetta|färs(?!k)|biff|lax|torsk|räkor|musslor|fisk|kött|skinka/.test(n))return"Kött & fisk";
+  if(/mjölk|grädde|crème|creme|gräddfil|yoghurt|fil$|smör|ost$|parmesan|pecorino|halloumi|feta|ägg|pajdeg/.test(n))return"Mejeri & ägg";
+  if(/lök|champinjon|svamp|spenat|citron|lime|gurka|sallad|rucola|broccoli|paprika|chili|jalapeño|ingefära|fänkål|potatis|kål|basilika|koriander|persilja|dill|gräslök|dragon|tomat|banan|äpple|frukt|morot|avokado|bär|apelsin|päron/.test(n))return"Frukt & grönt";
+  return def||"Övrigt";}
+const DAYS=["Måndag","Tisdag","Onsdag","Torsdag","Fredag","Lördag","Söndag"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const isoWeek=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-((d.getDay()+6)%7));const j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
+const fmtDay=s=>parse(s).toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+const rLink=r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`;
+const rMeta=r=>`${esc(r.src)} · ★ ${String(r.rating).replace(".",",")} (${r.votes.toLocaleString("sv-SE")} betyg) · ca ${r.min} min`;
+const fmtN=n=>String(Math.round(n*100)/100).replace(".",",");
+const fmtAmt=a=>Object.entries(a).map(([u,n])=>u==="g"&&n>=1000?fmtN(n/1000)+" kg":fmtN(n)+" "+u).join(" + ");
+
+const S={events:[],grocery:[],other:[],todos:[],plan:{},today:{},have:[],need:[],pantry:null};
+let db=null,me=null,wk=monday(new Date()),unsubPlan=null,editDay=null,canWrite=true;
+const isThisWeek=()=>ymd(wk)===ymd(monday(new Date()));
+
+/* routing */
+const VIEWS=["idag","kalender","mat","ovrigt","attgora","matschema"];
+function route(){let h=location.hash.slice(1),jump=null;if(h==="matschema-handla"){h="matschema";jump="#shop"}
+  const v=VIEWS.includes(h)?h:"idag";
+  VIEWS.forEach(n=>$("#v-"+n).hidden=n!==v);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
+  if(jump)setTimeout(()=>$(jump).scrollIntoView({behavior:"smooth"}),50);else scrollTo(0,0);}
+addEventListener("hashchange",route);route();
+
+/* veckans inköp */
+const pantry=()=>S.pantry||PANTRY0;
+function weekNeeds(){const m=new Map();
+  for(let i=0;i<7;i++){const r=byId[S.plan[i]];if(!r)continue;
+    for(const g of r.ing){const k=g.name.toLowerCase();const e=m.get(k)||{key:k,name:g.name,amt:{},dishes:[]};
+      if(g.n)e.amt[g.u]=(e.amt[g.u]||0)+g.n;if(!e.dishes.includes(r.name))e.dishes.push(r.name);m.set(k,e)}}
+  const all=[...m.values()];const p=new Set(pantry());
+  const buy=all.filter(e=>!p.has(e.key)||S.need.includes(e.key)),base=all.filter(e=>p.has(e.key)&&!S.need.includes(e.key));
+  const openKeys=new Set(S.grocery.filter(x=>!x.done&&x.key).map(x=>x.key));
+  return{buy,base,openKeys,toBuy:buy.filter(e=>!S.have.includes(e.key)&&!openKeys.has(e.key))};}
+const label=e=>(Object.keys(e.amt).length?fmtAmt(e.amt)+" ":"")+e.name;
+function renderShop(){
+  const {buy,base,openKeys,toBuy}=weekNeeds();const planned=Object.values(S.plan).filter(Boolean).length;
+  $("#shop").hidden=!planned;if(!planned)return;
+  $("#shopHead").textContent=`Veckans inköp: ${toBuy.length} ${toBuy.length===1?"vara":"varor"} att köpa till ${planned} middagar`;
+  const by={};buy.forEach(e=>(by[section(e.name,"Skafferi & kryddor")]??=[]).push(e));
+  $("#needList").innerHTML=SECS.filter(s=>by[s]).map(s=>`<div class="sec">${s}</div>`+by[s].sort((a,b)=>a.name.localeCompare(b.name,"sv")).map(e=>{
+    const h=S.have.includes(e.key),on=openKeys.has(e.key);
+    return `<div class="need ${h||on?"have":""}"><div><span class="t"><b>${esc(label(e))}</b></span><br><span class="meta">${on?"Redan på matlistan · ":""}${esc(e.dishes.join(", "))}</span></div><button class="ghost ${h?"on":""}" data-have="${esc(e.key)}" aria-pressed="${h}">${h?"Har hemma ✓":"Har hemma"}</button><button class="ghost alw" data-always="${esc(e.key)}" title="Spara som basvara">Alltid hemma</button></div>`}).join("")).join("")||`<p class="empty">Allt finns hemma. Snyggt!</p>`;
+  $("#pantrySum").textContent=`Basvaror ni brukar ha hemma (${base.length} st i veckans rätter)`;
+  $("#pantryList").innerHTML=base.map(e=>`<div class="need"><div><b>${esc(e.name)}</b><br><span class="meta">${esc(e.dishes.join(", "))}</span></div><button class="ghost" data-out="${esc(e.key)}">Slut</button><button class="ghost alw" data-unpantry="${esc(e.key)}">Inte basvara</button></div>`).join("")||`<p class="empty">Inga basvaror behövs.</p>`;
+  $("#sendShop").textContent=toBuy.length?`Lägg ${toBuy.length} varor på matlistan`:"Matlistan är redan klar";
+  $("#sendShop").disabled=!toBuy.length;
+}
+
+/* render */
+function render(){
+  const today=ymd(new Date());
+  renderCal(today);
+  const evs=upcoming(today,60);
+  const li=(col,x,extra="")=>`<li class="${x.done?"done":""}"><label><input type="checkbox" data-tog="${col}/${esc(x.id)}" ${x.done?"checked":""}><span class="t">${esc(x.text)}</span>${extra}</label><button class="x" data-del="${col}/${esc(x.id)}" aria-label="Ta bort">×</button></li>`;
+  const sortL=a=>[...a].sort((x,y)=>(x.done-y.done)||String(x.text).localeCompare(String(y.text),"sv"));
+  const gs={};sortL(S.grocery).forEach(x=>(gs[SECS.includes(x.cat)?x.cat:section(String(x.text))]??=[]).push(x));
+  $("#grocery").innerHTML=SECS.filter(s=>gs[s]).map(s=>`<h3>${s}</h3><div class="card"><ul class="list">${gs[s].map(x=>li("grocery",x,x.for?`<span class="meta">till ${esc(x.for)}</span>`:"")).join("")}</ul></div>`).join("")||`<div class="card empty">Listan är tom. Fyll på från matschemat eller skriv själva ovan.</div>`;
+  const stores={};sortL(S.other).forEach(x=>(stores[x.store||"Övrigt"]??=[]).push(x));
+  $("#other").innerHTML=Object.keys(stores).sort().map(s=>`<h3>${esc(s)}</h3><div class="card"><ul class="list">${stores[s].map(x=>li("other",x)).join("")}</ul></div>`).join("")||`<div class="card empty">Listan är tom.</div>`;
+  const tsort=[...S.todos].sort((x,y)=>(x.done-y.done)||((x.due||"9")>(y.due||"9")?1:-1));
+  $("#todos").innerHTML=tsort.map(x=>li("todos",x,`${x.who?`<span class="tag">${esc(x.who)}</span>`:""}${x.due?` <span class="meta" style="white-space:nowrap;${!x.done&&x.due<today?"color:var(--tom);font-weight:700":""}">senast ${esc(parse(x.due).toLocaleDateString("sv-SE",{day:"numeric",month:"short"}))}</span>`:""}`)).join("")||`<li class="empty">Inget att göra. Skönt!</li>`;
+  renderDash(evs,today);renderWeek();renderShop();
+}
+function renderDash(evs,today){
+  const h=new Date().getHours();
+  $("#greet").textContent=h<10?"God morgon!":h<14?"Hej hej!":h<18?"God eftermiddag!":"God kväll!";
+  const di=(new Date().getDay()+6)%7;const tr=byId[S.today[di]];
+  $("#dinLbl").textContent="Dagens middag, "+DAYS[di].toLowerCase();
+  $("#tDinner").innerHTML=tr?rLink(tr):`Inget bestämt än`;
+  $("#tDinMeta").innerHTML=tr?rMeta(tr):`<a href="#matschema">Välj en rätt eller slumpa veckan</a>`;
+  const nx=evs.slice(0,2);
+  $("#tNext").innerHTML=nx.map(e=>{const d=Math.round((parse(e.on)-parse(today))/864e5);
+    return `<div class="big" style="font-size:20px">${esc(e.title)}</div><div class="meta">${d===0?"Idag":d===1?"I morgon":"Om "+d+" dagar"}${e.time?" kl "+esc(e.time):""}</div>`}).join("")||`<div class="big" style="font-size:20px">Lugnt läge</div><div>Inget inplanerat.</div>`;
+  const g=S.grocery,gl=g.filter(x=>!x.done).length;
+  $("#nFood").textContent=gl;$("#lFood").textContent=g.length?(gl?`kvar av ${g.length}`:"Allt handlat!"):"Listan är tom";
+  $("#bFood").style.width=g.length?((g.length-gl)/g.length*100)+"%":"0";
+  const ol=S.other.filter(x=>!x.done);const st=[...new Set(ol.map(x=>x.store||"Övrigt"))];
+  $("#nOther").textContent=ol.length;$("#lOther").textContent=ol.length?"kvar · "+st.slice(0,3).join(", "):"Inget att köpa";
+  const t=S.todos,tl=t.filter(x=>!x.done),late=tl.filter(x=>x.due&&x.due<today).length;
+  $("#nTodo").textContent=tl.length;$("#lTodo").textContent=tl.length?(late?`kvar, ${late} försenade`:"kvar att göra"):"Allt klart!";
+  $("#bTodo").style.width=t.length?((t.length-tl.length)/t.length*100)+"%":"0";
+  $("#wkHead").textContent=`Veckans meny, vecka ${isoWeek(new Date())}`;
+  $("#chips").innerHTML=DAYS.map((d,i)=>{const r=byId[S.today[i]];return `<a href="#matschema" class="chip ${i===di?"today":""}"><b>${d.slice(0,3)}</b>${r?esc(r.name):`<span class="meta">Ej vald</span>`}</a>`}).join("");
+  // tre steg
+  const planned=Object.values(S.today).filter(Boolean).length;
+  const left=isThisWeek()?weekNeeds().toBuy.length:null;
+  const s1=planned>=5,s2=s1&&left===0,s3=s2&&g.length>0&&gl===0;
+  $("#st1m").textContent=`${planned} av 7 dagar har en middag`;
+  $("#st2m").textContent=!planned?"Planera först":left===null?"Öppna matschemat":left?`${left} varor att gå igenom`:"Allt klart eller på listan";
+  $("#st3m").textContent=g.length?(gl?`${gl} saker kvar på matlistan`:"Allt handlat!"):"Matlistan är tom";
+  [[1,s1],[2,s2],[3,s3]].forEach(([n,ok])=>$("#st"+n).className="step"+(ok?" ok":""));
+  const now=!s1?1:!s2?2:!s3?3:0;if(now)$("#st"+now).classList.add("now");
+}
+/* kalender */
+const PAL=["#2d6fc4","#2b8a5e","#9b4dca","#d9822b","#c2407a","#0f8b8d"];
+function whoColor(w){w=(w||"").trim().toLowerCase();if(!w||w==="alla")return"#1d2b4f";
+  const names=[...new Set(S.events.map(e=>(e.who||"").trim().toLowerCase()).filter(x=>x&&x!=="alla"))].sort();
+  const i=names.indexOf(w);return PAL[(i<0?names.length:i)%PAL.length]}
+function occurs(e,d){if(!e.date||d<e.date)return false;if(e.date===d)return true;
+  if(e.repeat==="week")return parse(e.date).getDay()===parse(d).getDay();
+  if(e.repeat==="year")return e.date.slice(5)===d.slice(5);return false}
+const eventsOn=d=>S.events.filter(e=>occurs(e,d)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+function upcoming(from,days){const out=[];const d=parse(from);for(let i=0;i<days;i++){const k=ymd(d);eventsOn(k).forEach(e=>out.push({...e,on:k}));d.setDate(d.getDate()+1)}return out}
+const evRow=e=>`<div class="ev"><div class="tm">${esc(e.time||"Heldag")}</div><div><b>${esc(e.title)}</b> <span class="who" style="--c:${whoColor(e.who)}">${esc(e.who||"Alla")}</span>${e.repeat?` <span class="meta">· ${e.repeat==="week"?"varje vecka":"varje år"}</span>`:""}</div><button class="x" data-del="events/${esc(e.id)}" aria-label="Ta bort${e.repeat?" alla upprepningar":""}" title="${e.repeat?"Tar bort alla upprepningar":"Ta bort"}">×</button></div>`;
+let calM=new Date(new Date().getFullYear(),new Date().getMonth(),1),selDay=ymd(new Date());
+function renderCal(today){
+  $("#calTitle").textContent=calM.toLocaleDateString("sv-SE",{month:"long",year:"numeric"});
+  const start=monday(calM),end=new Date(calM.getFullYear(),calM.getMonth()+1,0);
+  let h=`<div></div>`+DAYS.map(d=>`<div class="wd">${d.slice(0,3)}</div>`).join("");
+  for(const d=new Date(start);d<=end||d.getDay()!==1;d.setDate(d.getDate()+1)){
+    if(d.getDay()===1)h+=`<div class="wn" title="Vecka">v${isoWeek(d)}</div>`;
+    const k=ymd(d),ev=eventsOn(k),max=3;
+    h+=`<button class="cell${d.getMonth()!==calM.getMonth()?" out":""}${k===today?" today":""}${k===selDay?" sel":""}${d.getDay()%6===0?" wkend":""}" data-day="${k}" aria-label="${esc(fmtDay(k))}, ${ev.length} händelser"><span class="dn">${d.getDate()}</span>`+
+      ev.slice(0,max).map(e=>`<span class="e" style="--c:${whoColor(e.who)}">${e.time?esc(e.time)+" ":""}${esc(e.title)}</span>`).join("")+
+      (ev.length>max?`<span class="more">+${ev.length-max} till</span>`:"")+
+      `<span class="dots">${ev.slice(0,4).map(e=>`<i style="--c:${whoColor(e.who)}"></i>`).join("")}</span></button>`}
+  $("#cal").innerHTML=h;
+  const whos=[...new Set(S.events.map(e=>(e.who||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"sv"));
+  $("#legend").innerHTML=[`<span style="--c:#1d2b4f">Alla</span>`,...whos.filter(w=>w.toLowerCase()!=="alla").map(w=>`<span style="--c:${whoColor(w)}">${esc(w)}</span>`)].join("");
+  $("#whos").innerHTML=whos.map(w=>`<option value="${esc(w)}">`).join("");
+  const sd=eventsOn(selDay);
+  $("#dayTitle").textContent=(selDay===today?"Idag, ":"")+fmtDay(selDay);
+  $("#dayEvents").innerHTML=sd.map(evRow).join("")||`<p class="empty" style="margin:0">Inget den här dagen.</p>`;
+  $("#addEvBtn").textContent="Lägg till "+parse(selDay).toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
+  let html="",last="";
+  for(const e of upcoming(today,14)){if(e.on!==last){html+=`<div class="day">${esc(fmtDay(e.on))}${e.on===today?" · idag":""}</div>`;last=e.on}html+=evRow(e)}
+  $("#events").innerHTML=html||`<p class="empty">Inget de närmaste två veckorna.</p>`;
+}
+$("#cal").addEventListener("click",e=>{const c=e.target.closest("[data-day]");if(!c)return;selDay=c.dataset.day;const d=parse(selDay);
+  if(d.getMonth()!==calM.getMonth())calM=new Date(d.getFullYear(),d.getMonth(),1);render();
+  if(innerWidth<900)$("#daybox").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("#calPrev").onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);render()};
+$("#calNext").onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);render()};
+$("#calToday").onclick=()=>{const t=new Date();calM=new Date(t.getFullYear(),t.getMonth(),1);selDay=ymd(t);render()};
+function renderWeek(){
+  const today=ymd(new Date());
+  $("#weekTitle").textContent=`Matschema vecka ${isoWeek(wk)}`;
+  $("#week").innerHTML=DAYS.map((d,i)=>{const dt=new Date(wk);dt.setDate(dt.getDate()+i);const r=byId[S.plan[i]];
+    return `<div class="dish ${ymd(dt)===today?"today":""}"><div><div class="d">${d.slice(0,3)}</div><div class="meta">${dt.getDate()}/${dt.getMonth()+1}</div></div><div>${r?rLink(r)+`<br><span class="meta">${rMeta(r)}</span>`:`<span class="meta">Ingen rätt vald</span>`}</div><button class="ghost" data-pick="${i}">${r?"Byt":"Välj"}</button></div>`}).join("");
+}
+function renderLib(){const c=$("#cat").value;
+  $("#lib").innerHTML=R.filter(r=>!c||r.cat===c).sort((a,b)=>b.rating-a.rating).map(r=>`<div class="card" style="margin:0">${rLink(r)}<br><span class="meta">${rMeta(r)}</span><br><span class="tag">${esc(r.cat)}</span></div>`).join("");}
+[...new Set(R.map(r=>r.cat))].sort().forEach(c=>$("#cat").insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
+$("#cat").onchange=renderLib;renderLib();render();
+
+/* konfetti */
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#e2513a","#ffd75e","#9fd3f7","#b6ecc9","#1d2b4f"];
+  const P=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-4,r:Math.random()*6+4,c:cols[Math.random()*5|0],a:Math.random()*6}));
+  let f=0;const step=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
+    if(++f<110)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step();}
+
+/* lagring */
+function status(t){$("#status").hidden=!t;$("#status").textContent=t||""}
+let timer=null;function loaded(){if(timer){clearTimeout(timer);timer=null;status("")}}
+function sub(col){return db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({id:d.id,...d.data()}));loaded();render()},e=>status("Kunde inte läsa listan ("+e.code+"). Ladda om sidan senare."))}
+function planData(s){const d=s.exists?s.data():{};return{days:d.days||{},have:d.have||[],need:d.need||[]}}
+function watchPlan(){if(unsubPlan)unsubPlan();S.plan={};S.have=[];S.need=[];renderWeek();renderShop();
+  unsubPlan=db.doc("plans/"+ymd(wk)).onSnapshot(s=>{const p=planData(s);S.plan=p.days;S.have=p.have;S.need=p.need;render()},()=>{});}
+async function savePlan(patch){const cur={days:S.plan,have:S.have,need:S.need,...patch,updated:Date.now()};
+  S.plan=cur.days;S.have=cur.have;S.need=cur.need;if(isThisWeek())S.today=cur.days;render();
+  if(!db)return;try{await db.doc("plans/"+ymd(wk)).set(cur)}catch(e){fail(e)}}
+async function savePantry(items){S.pantry=items;render();if(!db)return;try{await db.doc("settings/pantry").set({items})}catch(e){fail(e)}}
+function fail(e){status(e&&e.code==="quota_exceeded"?"Lagringen är full. Rensa gamla saker.":!canWrite?"Du kan bara läsa här. Be Mario ge dig redigeringsrätt.":"Det gick inte att spara ("+(e&&e.code||"fel")+"). Försök igen.")}
+async function add(col,data){if(!db){fail({code:"ingen anslutning"});return false}try{await db.collection(col).add({...data,created:Date.now(),by:me||""});return true}catch(e){fail(e);return false}}
+
+window.hemUI={
+  setup(){$("#gate").hidden=false;$("#gateSetup").hidden=false;$("#gateLogin").hidden=true;status("")},
+  login(){$("#gate").hidden=false;$("#gateSetup").hidden=true;$("#gateLogin").hidden=false;status("")},
+  error(t){$("#gateMsg").textContent=t},
+  onLogin(fn){$("#loginBtn").onclick=fn},
+  onLogout(fn){$("#logout").onclick=e=>{e.preventDefault();fn()};$("#gateLogout").onclick=fn},
+  start({db:d,uid,name,email}){
+    $("#gate").hidden=true;$("#logout").hidden=false;db=d;me=uid;
+    if(name)$("#hello").textContent=`Hej ${name.split(" ")[0]}! Allt här delas med familjen.`;
+    status("Hämtar familjens data …");
+    timer=setTimeout(()=>status("Lagringen svarar inte just nu. Det du ser kan vara inaktuellt."),10000);
+    const denied=e=>{if(e&&e.code==="permission-denied"){loaded();canWrite=false;$("#gate").hidden=false;$("#gateLogin").hidden=false;$("#gateSetup").hidden=true;$("#gateLogout").hidden=false;$("#loginBtn").hidden=true;$("#gateMsg").textContent=`Kontot ${email} har inte åtkomst. Logga ut och välj familjens konto, eller be Mario lägga till din adress.`;return true}};
+    ["events","grocery","other","todos"].forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(x=>({id:x.id,...x.data()}));loaded();render()},e=>{if(!denied(e))status("Kunde inte läsa listan ("+e.code+"). Ladda om sidan senare.")}));
+    db.doc("plans/"+ymd(monday(new Date()))).onSnapshot(s=>{S.today=planData(s).days;render()},denied);
+    db.doc("settings/pantry").onSnapshot(s=>{const x=s.exists&&s.data();S.pantry=x&&Array.isArray(x.items)?x.items:null;render()},denied);
+    watchPlan();
+  }
+};
+
+/* händelser */
+const val=(f,n)=>f.elements[n].value.trim();
+$("#fEvent").onsubmit=e=>{e.preventDefault();const f=e.target;add("events",{title:val(f,"title"),date:selDay,time:f.elements.time.value,who:val(f,"who"),repeat:f.elements.repeat.value});f.elements.title.value="";f.elements.time.value="";f.elements.repeat.value="";f.elements.title.focus()};
+$("#fGrocery").onsubmit=e=>{e.preventDefault();const f=e.target,t=val(f,"text");add("grocery",{text:t,cat:section(t),done:false});f.reset();f.elements.text.focus()};
+$("#fOther").onsubmit=e=>{e.preventDefault();const f=e.target;add("other",{text:val(f,"text"),store:val(f,"store"),done:false});f.elements.text.value="";f.elements.text.focus()};
+$("#fTodo").onsubmit=e=>{e.preventDefault();const f=e.target;add("todos",{text:val(f,"text"),who:val(f,"who"),due:f.elements.due.value,done:false});f.reset();f.elements.text.focus()};
+$("#fQuick").onsubmit=async e=>{e.preventDefault();const f=e.target,t=val(f,"text"),to=f.elements.to.value;let ok;
+  if(to==="events")ok=await add("events",{title:t,date:ymd(new Date()),time:"",who:""});else if(to==="grocery")ok=await add("grocery",{text:t,cat:section(t),done:false});else ok=await add(to,{text:t,done:false,store:"",who:"",due:""});
+  if(ok){f.elements.text.value="";$("#quickMsg").textContent=`"${t}" lades till i ${f.elements.to.selectedOptions[0].text.toLowerCase()}.`;setTimeout(()=>$("#quickMsg").textContent="",4000)}};
+document.addEventListener("change",async e=>{const p=e.target.dataset&&e.target.dataset.tog;if(!p||!db)return;
+  const col=p.split("/")[0];const left=S[col].filter(x=>!x.done&&col+"/"+x.id!==p).length;
+  if(e.target.checked&&left===0&&S[col].length>1)confetti();
+  try{await db.doc(p).update({done:e.target.checked})}catch(x){fail(x)}});
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.del&&db){try{await db.doc(d.del).delete()}catch(x){fail(x)}return}
+  if(d.clear&&db){for(const x of S[d.clear].filter(x=>x.done)){try{await db.doc(d.clear+"/"+x.id).delete()}catch(y){fail(y);break}}return}
+  if(d.pick){openPick(+d.pick);return}
+  if(d.have){const h=S.have.includes(d.have)?S.have.filter(k=>k!==d.have):[...S.have,d.have];savePlan({have:h});return}
+  if(d.always){await savePantry([...new Set([...pantry(),d.always])]);savePlan({have:S.have.filter(k=>k!==d.always),need:S.need.filter(k=>k!==d.always)});return}
+  if(d.out){savePlan({need:[...new Set([...S.need,d.out])]});return}
+  if(d.unpantry){savePantry(pantry().filter(k=>k!==d.unpantry));return}
+});
+$("#sendShop").onclick=async()=>{const list=weekNeeds().toBuy;if(!list.length)return;$("#sendShop").disabled=true;let n=0;
+  for(const e of list)if(await add("grocery",{text:label(e),key:e.key,cat:section(e.name,"Skafferi & kryddor"),for:e.dishes.join(", "),done:false}))n++;
+  if(n){$("#shopMsg").textContent=`${n} varor ligger nu på matlistan.`;confetti();setTimeout(()=>$("#shopMsg").textContent="",5000)}};
+function openPick(i){editDay=i;$("#dlgT").textContent="Välj rätt för "+DAYS[i].toLowerCase();
+  $("#pick").innerHTML=[...R].sort((a,b)=>a.name.localeCompare(b.name,"sv")).map(r=>`<button data-r="${esc(r.id)}">${esc(r.name)} <span class="meta">· ${esc(r.cat)} · ${r.min} min</span></button>`).join("");
+  $("#dlg").showModal();}
+$("#pick").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;savePlan({days:{...S.plan,[editDay]:b.dataset.r}});$("#dlg").close()};
+$("#dlgClear").onclick=()=>{const d={...S.plan};delete d[editDay];savePlan({days:d});$("#dlg").close()};
+$("#dlgClose").onclick=()=>$("#dlg").close();
+$("#prevW").onclick=()=>{wk.setDate(wk.getDate()-7);db?watchPlan():renderWeek()};
+$("#nextW").onclick=()=>{wk.setDate(wk.getDate()+7);db?watchPlan():renderWeek()};
+$("#shuffle").onclick=()=>{const b=$("#shuffle");
+  if(Object.keys(S.plan).length&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Klicka igen för att ersätta veckan";setTimeout(()=>{delete b.dataset.ok;b.textContent="Slumpa veckan"},4000);return}
+  delete b.dataset.ok;b.textContent="Slumpa veckan";
+  const quick=R.filter(r=>r.min<=45),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const used=new Set(),days={},cats={};const pickFrom=l=>l.find(r=>!used.has(r.id)&&(cats[r.cat]||0)<2);
+  for(let i=0;i<7;i++){const r=pickFrom(sh(i>=5?R:quick))||pickFrom(sh(R));if(r){used.add(r.id);cats[r.cat]=(cats[r.cat]||0)+1;days[i]=r.id}}
+  savePlan({days,have:[],need:[]});
+};
+}
+</script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>
