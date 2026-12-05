@@ -2,9 +2,9 @@
 // Det här är inga hemligheter: åtkomsten styrs av reglerna i firestore.rules.
 export const firebaseConfig = {
   apiKey: "FYLL_I",
-  authDomain: "FYLL_I.firebaseapp.com",
-  projectId: "FYLL_I",
-  storageBucket: "FYLL_I.firebasestorage.app",
-  messagingSenderId: "FYLL_I",
+  authDomain: "shabo-e53f5.firebaseapp.com",
+  projectId: "shabo-e53f5",
+  storageBucket: "shabo-e53f5.firebasestorage.app",
+  messagingSenderId: "217859298062",
   appId: "FYLL_I"
 };
