@@ -9,9 +9,9 @@ Familjens hemapp: översikt, gemensam kalender med månadsvy, inköpslistor (mat
 ## Så sätter du upp Firebase (en gång)
 
 1. Gå till https://console.firebase.google.com och välj **Skapa ett projekt**. Döp det till `hemma`. Google Analytics behövs inte.
-2. **Inloggning:** Välj *Build → Authentication → Kom igång → Google*, slå på det och spara. Under *Settings → Authorized domains* lägger du till `marioshabo.github.io`.
+2. **Inloggning:** Välj *Build → Authentication → Sign-in method*. Slå på **Google** och **E-post/lösenord** (för konton som inte är Google, till exempel Hotmail) och spara. Under *Settings → Authorized domains* lägger du till `marioshabo.github.io`.
 3. **Databas:** Välj *Build → Firestore Database → Skapa databas*. Välj en plats i Europa, till exempel `eur3`, och *produktionsläge*.
-4. **Regler:** Öppna fliken *Regler*, klistra in innehållet i `firestore.rules` med era två e-postadresser och tryck **Publicera**.
+4. **Regler:** Öppna fliken *Regler*, klistra in innehållet i `firestore.rules` med era riktiga e-postadresser och tryck **Publicera**. Skriv inte in de riktiga adresserna i filen här i repot, eftersom repot är publikt.
 5. **Appens uppgifter:** Gå till kugghjulet → *Projektinställningar → Dina appar*, tryck på webbikonen `</>` och registrera appen `hemma`. Firebase Hosting behövs inte. Kopiera värdena i `firebaseConfig` till `config.js`.
 
 ## Så slår du på GitHub Pages

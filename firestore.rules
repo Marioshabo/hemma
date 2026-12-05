@@ -1,6 +1,6 @@
 rules_version = '2';
-// Bara familjens Google-konton får läsa och skriva. Byt e-postadresserna nedan
-// och klistra in hela filen under Firestore Database → Regler i Firebase-konsolen.
+// Bara familjens konton (Google eller bekräftad e-post) får läsa och skriva. Byt adresserna nedan
+// i Firebase-konsolen (Firestore Database → Regler), inte här: repot är publikt.
 service cloud.firestore {
   match /databases/{database}/documents {
     function familj() {

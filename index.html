@@ -139,6 +139,12 @@ footer a{color:var(--mut)}
 .gate h2{font-size:clamp(34px,7vw,48px);margin:16px 0 8px}
 .gate p{color:#c9d2ea}
 .gate button{font-size:18px;padding:12px 22px;margin-top:10px;background:#fff;color:#1d2b4f}
+.gate form{display:grid;gap:8px;margin-top:6px;text-align:left}
+.gate input{background:#fff;color:#1d2b4f;border:0}
+.gate .or{display:flex;align-items:center;gap:10px;color:#c9d2ea;margin:16px 0 6px;font-size:14px}
+.gate .or::before,.gate .or::after{content:"";flex:1;height:1px;background:#ffffff33}
+.gate .two{display:flex;gap:8px;flex-wrap:wrap}.gate .two button{flex:1;margin:0}
+.gate .lnk{background:none;color:#c9d2ea;font-size:14px;text-decoration:underline;padding:4px;margin:0;font-weight:600;min-height:36px}
 .gate code{background:#ffffff22;padding:2px 6px;border-radius:6px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
 [hidden]{display:none!important}
@@ -172,7 +178,12 @@ footer a{color:var(--mut)}
 <div class="gate" id="gate" hidden><div class="box">
   <svg viewBox="0 0 160 130" width="140" aria-hidden="true"><path d="M14 62 80 12l66 50z" fill="#e2513a"/><rect x="26" y="60" width="108" height="64" rx="4" fill="#fffdf8"/><rect x="38" y="74" width="26" height="22" rx="3" fill="#ffd75e"/><rect x="96" y="74" width="26" height="22" rx="3" fill="#ffd75e"/><rect x="68" y="90" width="24" height="34" rx="12" fill="#9fd3f7"/></svg>
   <h2>Hemma hos Shabo</h2>
-  <div id="gateLogin"><p>Logga in med ditt Google-konto för att se familjens kalender, listor och matschema.</p><button id="loginBtn">Logga in med Google</button></div>
+  <div id="gateLogin"><p>Logga in för att se familjens kalender, listor och matschema.</p><button id="loginBtn">Logga in med Google</button>
+    <div class="or">eller med e-post</div>
+    <form id="fLogin"><input name="email" type="email" autocomplete="email" placeholder="E-post" required aria-label="E-post"><input name="pw" type="password" autocomplete="current-password" placeholder="Lösenord (minst 6 tecken)" minlength="6" required aria-label="Lösenord">
+      <div class="two"><button value="in">Logga in</button><button value="new">Skapa konto</button></div>
+      <button type="button" class="lnk" id="forgot">Glömt lösenordet?</button></form></div>
+  <div id="gateVerify" hidden><p id="verifyText">Vi har skickat ett mejl. Klicka på länken i mejlet och tryck sedan på knappen här.</p><button id="verifiedBtn">Jag har bekräftat min e-post</button><br><button type="button" class="lnk" id="resendBtn">Skicka mejlet igen</button></div>
   <div id="gateSetup" hidden><p>Appen är nästan klar. Fyll i Firebase-uppgifterna i <code>config.js</code> enligt guiden i README.</p></div>
   <p id="gateMsg" role="alert"></p>
   <button id="gateLogout" hidden>Logga ut och byt konto</button>
@@ -517,7 +528,12 @@ async function add(col,data){if(!db){fail({code:"ingen anslutning"});return fals
 
 window.hemUI={
   setup(){$("#gate").hidden=false;$("#gateSetup").hidden=false;$("#gateLogin").hidden=true;status("")},
-  login(){$("#gate").hidden=false;$("#gateSetup").hidden=true;$("#gateLogin").hidden=false;status("")},
+  login(){$("#gate").hidden=false;$("#gateSetup").hidden=true;$("#gateVerify").hidden=true;$("#gateLogin").hidden=false;status("")},
+  verify(email){$("#gate").hidden=false;$("#gateLogin").hidden=true;$("#gateVerify").hidden=false;$("#gateLogout").hidden=false;$("#verifyText").textContent=`Vi har skickat ett mejl till ${email}. Klicka på länken i mejlet (kolla skräpposten) och tryck sedan på knappen här.`;status("")},
+  onEmail(fn){let mode="in";$("#fLogin").addEventListener("click",e=>{if(e.target.value)mode=e.target.value});$("#fLogin").onsubmit=e=>{e.preventDefault();$("#gateMsg").textContent="";fn(mode,e.target.elements.email.value.trim(),e.target.elements.pw.value)}},
+  onForgot(fn){$("#forgot").onclick=()=>{const m=$("#fLogin").elements.email.value.trim();if(!m){$("#gateMsg").textContent="Skriv din e-post först.";return}fn(m)}},
+  onVerified(fn){$("#verifiedBtn").onclick=fn},
+  onResend(fn){$("#resendBtn").onclick=fn},
   error(t){$("#gateMsg").textContent=t},
   onLogin(fn){$("#loginBtn").onclick=fn},
   onLogout(fn){$("#logout").onclick=e=>{e.preventDefault();fn()};$("#gateLogout").onclick=fn},
